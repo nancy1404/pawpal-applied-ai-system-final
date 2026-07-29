@@ -125,6 +125,22 @@ The demo runs three example requests:
 2. A clean request that keeps the preferred time
 3. An invalid request that is blocked by guardrails
 
+## Run the Streamlit App
+
+The CarePlan Agent is also integrated into the Streamlit interface.
+
+```bash
+streamlit run app.py
+```
+
+In the app, a user can:
+
+- add an owner and pet
+- manually add care tasks
+- use the CarePlan Agent to create a task
+- see validation errors, conflict warnings, automatic time adjustment, and the agent trace
+- generate the updated schedule
+
 ### Example 1: Conflict-Aware Request
 
 Input:
