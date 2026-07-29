@@ -49,3 +49,97 @@ I manually reviewed the suggestion before accepting it. I accepted the `pet_name
 **Which approach did you use in your final implementation and why?**
 
 I used both approaches for different purposes. Claude was most helpful inside VS Code when reviewing the actual code skeleton, while ChatGPT was more helpful for breaking the project into manageable steps and checking rubric coverage. In the final implementation, I accepted the specific `pet_name` design improvement from Claude, then used step-by-step verification and testing to make sure the system worked correctly.
+
+---
+
+## Project 4: CarePlan Agent Trace Log
+
+### Base Project
+
+This final project extends **PawPal+**, the Module 2 pet care scheduling system. The original system allowed an owner to manage pets, create care tasks, sort daily schedules, detect overlapping tasks, complete recurring tasks, and save/load task data through JSON.
+
+### New Agentic Workflow
+
+The new `CarePlanAgent` turns a structured pet care request into a scheduled PawPal task. It follows a multi-step workflow:
+
+1. Receive a `CareRequest`
+2. Validate required fields and safe values
+3. Find the matching pet
+4. Create a candidate task
+5. Check whether the new task conflicts with existing tasks
+6. Move the task to the next available time if needed
+7. Add the task to the pet schedule
+8. Return a `CarePlanResult` with message, warnings, and trace
+
+### Example Trace: Conflict-Aware Request
+
+Input:
+
+```text
+pet_name="Milo"
+care_goal="Training practice"
+preferred_time="08:00"
+duration=20
+priority="medium"
+frequency="weekly"
+```
+
+Output:
+
+```text
+Success: True
+Message: Created care task for Milo: 'Training practice' at 08:30 for 20 minutes.
+Warnings:
+- Conflict: new task 'Training practice' (08:00, 20 min) overlaps with Milo's task 'Morning walk' (08:00, 30 min)
+- Conflict: new task 'Training practice' (08:00, 20 min) overlaps with Luna's task 'Medication' (08:00, 5 min)
+- Task moved from 08:00 to 08:30 to avoid a conflict.
+```
+
+Agent Trace:
+
+```text
+- Step 1: Received care request.
+- Step 2: Request passed validation.
+- Step 3: Matched request to pet 'Milo'.
+- Step 4: Created candidate task.
+- Step 5: Conflict detected. Searching for next available slot.
+- Step 6: Task moved to 08:30.
+- Step 7: Task added to PawPal schedule.
+```
+
+### Example Trace: Guardrail Failure
+
+Input:
+
+```text
+pet_name="Milo"
+care_goal=""
+preferred_time="25:99"
+duration=0
+priority="urgent"
+frequency="sometimes"
+```
+
+Output:
+
+```text
+Success: False
+Message: Care plan could not be created because the request was incomplete or unsafe.
+Warnings:
+- Care goal is required.
+- Preferred time must use HH:MM 24-hour format.
+- Duration must be greater than 0 minutes.
+- Priority must be low, medium, or high.
+- Frequency must be once, daily, or weekly.
+```
+
+Agent Trace:
+
+```text
+- Step 1: Received care request.
+- Step 2: Request failed validation.
+```
+
+### AI Collaboration Notes
+
+AI assistance was used to brainstorm the agent workflow, identify a bug in the first conflict-checking approach, and revise the system so that only candidate-task conflicts were used to decide whether a new task should move. A flawed early version treated existing schedule conflicts as if they were caused by the new task, which incorrectly moved a clean 19:00 request even though it did not overlap with anything. Testing exposed the issue, and the agent logic was corrected.
