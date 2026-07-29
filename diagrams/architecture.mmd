@@ -1,0 +1,29 @@
+flowchart TD
+    A[User Care Request] --> B[CareRequest Object]
+
+    B --> C[CarePlanAgent]
+
+    C --> D[Input Validation Guardrails]
+    D -->|Invalid request| E[Reject Request with Warnings]
+    D -->|Valid request| F[Find Matching Pet]
+
+    F -->|Pet not found| G[Reject Request with Available Pets Warning]
+    F -->|Pet found| H[Create Candidate Task]
+
+    H --> I[Scheduler Conflict Check]
+    I -->|Conflict found| J[Find Next Available Slot]
+    J --> K[Move Task to Safer Time]
+    I -->|No conflict| L[Keep Preferred Time]
+
+    K --> M[Add Task to Pet Schedule]
+    L --> M
+
+    M --> N[CarePlanResult]
+    N --> O[Message + Warnings + Agent Trace]
+    O --> P[Demo Script Output]
+
+    C --> Q[Evaluation Harness]
+    Q --> R[Predefined Test Cases]
+    R --> S[Pass/Fail Summary]
+
+    C --> T[ai_interactions.md / Trace Documentation]
